@@ -82,7 +82,10 @@
     "switchToDark": "Switch to dark mode",
     "switchToSystem": "Switch to system mode",
     "switchToLight": "Switch to light mode",
-    "highContrast": "High contrast"
+    "highContrast": "High contrast",
+    "turnContrastOn": "Turn high contrast on",
+    "turnContrastOff": "Turn high contrast off",
+    "useSystemContrast": "Use system contrast setting"
   },
   "Dashboard": {
     "heading": "Your donations",

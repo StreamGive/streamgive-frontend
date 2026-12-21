@@ -82,7 +82,10 @@
     "switchToDark": "Cambiar al modo oscuro",
     "switchToSystem": "Usar el tema del sistema",
     "switchToLight": "Cambiar al modo claro",
-    "highContrast": "Alto contraste"
+    "highContrast": "Alto contraste",
+    "turnContrastOn": "Activar el alto contraste",
+    "turnContrastOff": "Desactivar el alto contraste",
+    "useSystemContrast": "Usar el contraste del sistema"
   },
   "Dashboard": {
     "heading": "Tus donaciones",
