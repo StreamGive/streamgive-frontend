@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   describeAmountError,
   formatAmountInput,
+  getAmountErrorReason,
   formatDate,
   formatDateTime,
   parseAmount,
@@ -401,3 +402,37 @@ describe('date formatting', () => {
   });
 });
 
+
+describe('getAmountErrorReason', () => {
+  it('returns null for an empty or whitespace-only amount', () => {
+    expect(getAmountErrorReason('')).toBeNull();
+    expect(getAmountErrorReason('   ')).toBeNull();
+  });
+
+  it('returns null for a valid amount', () => {
+    expect(getAmountErrorReason('1')).toBeNull();
+    expect(getAmountErrorReason('12.5')).toBeNull();
+    expect(getAmountErrorReason('.5')).toBeNull();
+    expect(getAmountErrorReason('0.0000001')).toBeNull();
+  });
+
+  it('reports nonPositive for zero amounts', () => {
+    expect(getAmountErrorReason('0')).toBe('nonPositive');
+    expect(getAmountErrorReason('0.00')).toBe('nonPositive');
+    expect(getAmountErrorReason(' 0 ')).toBe('nonPositive');
+  });
+
+  it('reports invalid for negative and malformed amounts', () => {
+    expect(getAmountErrorReason('-5')).toBe('invalid');
+    expect(getAmountErrorReason('abc')).toBe('invalid');
+    expect(getAmountErrorReason('1.2.3')).toBe('invalid');
+    expect(getAmountErrorReason('.')).toBe('invalid');
+    expect(getAmountErrorReason('1,000')).toBe('invalid');
+  });
+
+  it('reports precision for too many decimal places', () => {
+    expect(getAmountErrorReason('1.00000001')).toBe('precision');
+    expect(getAmountErrorReason('1.234', 2)).toBe('precision');
+    expect(getAmountErrorReason('1.23', 2)).toBeNull();
+  });
+});
