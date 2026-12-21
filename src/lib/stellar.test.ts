@@ -237,3 +237,66 @@ describe('getTokenBalance', () => {
     expect(transaction.source).toBe(SIMULATION_SOURCE_ACCOUNT);
   });
 });
+
+describe('extractTxHash', () => {
+  it('reads a top-level hash string', async () => {
+    const { extractTxHash } = await freshStellar(TESTNET_PASSPHRASE);
+    expect(extractTxHash({ hash: 'abc123' })).toBe('abc123');
+  });
+
+  it('reads a top-level txHash string', async () => {
+    const { extractTxHash } = await freshStellar(TESTNET_PASSPHRASE);
+    expect(extractTxHash({ txHash: 'def456' })).toBe('def456');
+  });
+
+  it('prefers hash over txHash when both are present', async () => {
+    const { extractTxHash } = await freshStellar(TESTNET_PASSPHRASE);
+    expect(extractTxHash({ hash: 'first', txHash: 'second' })).toBe('first');
+  });
+
+  it('reads sendTransactionResponse.hash', async () => {
+    const { extractTxHash } = await freshStellar(TESTNET_PASSPHRASE);
+    expect(extractTxHash({ sendTransactionResponse: { hash: 'sent-hash' } })).toBe(
+      'sent-hash',
+    );
+  });
+
+  it('reads getTransactionResponse.txHash', async () => {
+    const { extractTxHash } = await freshStellar(TESTNET_PASSPHRASE);
+    expect(extractTxHash({ getTransactionResponse: { txHash: 'got-hash' } })).toBe(
+      'got-hash',
+    );
+  });
+
+  it('falls back to the built transaction envelope hash as hex', async () => {
+    const { extractTxHash } = await freshStellar(TESTNET_PASSPHRASE);
+    const tx = { built: { hash: () => Buffer.from([0xab, 0xcd, 0x01]) } };
+    expect(extractTxHash(undefined, tx)).toBe('abcd01');
+    expect(extractTxHash({}, tx)).toBe('abcd01');
+  });
+
+  it('returns null when the built hash function throws', async () => {
+    const { extractTxHash } = await freshStellar(TESTNET_PASSPHRASE);
+    const tx = {
+      built: {
+        hash: () => {
+          throw new Error('no envelope');
+        },
+      },
+    };
+    expect(extractTxHash(undefined, tx)).toBeNull();
+  });
+
+  it('returns null for a missing hash and unusual input', async () => {
+    const { extractTxHash } = await freshStellar(TESTNET_PASSPHRASE);
+    expect(extractTxHash()).toBeNull();
+    expect(extractTxHash(undefined, undefined)).toBeNull();
+    expect(extractTxHash(null)).toBeNull();
+    expect(extractTxHash('abc123')).toBeNull();
+    expect(extractTxHash(42)).toBeNull();
+    expect(extractTxHash({})).toBeNull();
+    expect(extractTxHash({ hash: 123 })).toBeNull();
+    expect(extractTxHash({ sendTransactionResponse: null })).toBeNull();
+    expect(extractTxHash(undefined, { built: {} })).toBeNull();
+  });
+});
