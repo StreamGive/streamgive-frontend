@@ -54,7 +54,31 @@ export function ApplicationQueue({
               type="button"
               role="tab"
               aria-selected={statusFilter === status}
+              tabIndex={statusFilter === status ? 0 : -1}
               onClick={() => onStatusFilterChange(status)}
+              onKeyDown={(e) => {
+                const statuses = ['PENDING', 'APPROVED', 'REJECTED'] as const;
+                const currentIndex = statuses.indexOf(statusFilter);
+                let nextIndex = currentIndex;
+
+                if (e.key === 'ArrowRight') {
+                  nextIndex = (currentIndex + 1) % statuses.length;
+                  e.preventDefault();
+                } else if (e.key === 'ArrowLeft') {
+                  nextIndex = (currentIndex - 1 + statuses.length) % statuses.length;
+                  e.preventDefault();
+                } else if (e.key === 'Home') {
+                  nextIndex = 0;
+                  e.preventDefault();
+                } else if (e.key === 'End') {
+                  nextIndex = statuses.length - 1;
+                  e.preventDefault();
+                }
+
+                if (nextIndex !== currentIndex) {
+                  onStatusFilterChange(statuses[nextIndex]);
+                }
+              }}
               className={`whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:focus-visible:ring-teal-400 ${
                 statusFilter === status
                   ? 'border-black text-black dark:border-white dark:text-white'
