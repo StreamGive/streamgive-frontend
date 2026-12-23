@@ -32,8 +32,10 @@ Every guide in the repository, with one line on what it covers.
 
 - [ADMIN_AUTH](./ADMIN_AUTH.md): how admin API requests are authenticated with a signed message.
 - [admin-auth-mock](./admin-auth-mock.md): an identical copy of ADMIN_AUTH.
+- [COMPARE_NGOS](./COMPARE_NGOS.md): how the NGO explorer selects up to three NGOs to compare, where the selection lives, and how the compare page renders it.
 - [EMBED](./EMBED.md): embed the donate widget in an iframe on another site.
 - [I18N](./I18N.md): how translations are wired up and how to add a language.
+- [STATUS_BANNERS](./STATUS_BANNERS.md): when the offline banner and backend status notice appear, how they are tested, and how to change their text.
 
 ## Design and accessibility
 
