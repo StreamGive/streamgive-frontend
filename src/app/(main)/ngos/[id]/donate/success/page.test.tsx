@@ -127,4 +127,20 @@ describe('DonateSuccessPage', () => {
 
     expect(screen.getByText('Your stream to Test NGO is now active.')).toBeInTheDocument();
   });
+
+  it('renders the confirmation message as an h1 above h2 headings', async () => {
+    vi.mocked(getNgo).mockResolvedValue(NGO);
+    vi.mocked(getStreams).mockResolvedValue([makeStream('42')]);
+
+    renderWithIntl(
+      await DonateSuccessPage({
+        params: Promise.resolve({ id: NGO.id }),
+        searchParams: Promise.resolve({ streamId: '42' }),
+      }),
+    );
+
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1).toHaveTextContent(/stream started/i);
+    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThanOrEqual(1);
+  });
 });

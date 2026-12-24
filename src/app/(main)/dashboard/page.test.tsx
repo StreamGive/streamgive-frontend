@@ -97,6 +97,31 @@ describe('DashboardPage', () => {
     });
   });
 
+  it('groups the explorer link with the empty-state message as the next step', async () => {
+    mockConnectedWallet();
+
+    vi.spyOn(ApiMod, 'getStreams').mockResolvedValue([]);
+
+    renderWithIntl(<DashboardPage />);
+
+    const message = await screen.findByText(/you haven't started any streams yet/i);
+    const cta = screen.getByRole('link', { name: /explore ngos/i });
+
+    expect(cta).toHaveAttribute('href', '/ngos');
+    expect(cta.parentElement).toBe(message.parentElement);
+  });
+
+  it('translates the empty-state explorer link for Spanish donors', async () => {
+    mockConnectedWallet();
+
+    vi.spyOn(ApiMod, 'getStreams').mockResolvedValue([]);
+
+    renderWithIntl(<DashboardPage />, 'es');
+
+    expect(await screen.findByText(/aún no has iniciado ningún flujo/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Explorar ONG' })).toHaveAttribute('href', '/ngos');
+  });
+
   it('shows a stream memo on the card, and nothing for an empty one', async () => {
     mockConnectedWallet();
     vi.spyOn(ApiMod, 'getStreams').mockResolvedValue([

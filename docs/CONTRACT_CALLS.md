@@ -111,3 +111,16 @@ error text. Registration handles `ALREADY_REGISTERED` separately as a
 no-op so the off-chain application can still be submitted. Platform admin
 approval and revocation display `err.message`, or a fallback string,
 through an error toast; they do not translate contract error codes.
+## Monthly amount mode
+
+Monthly amount mode turns a monthly donation into a per-second ate for create_stream using calculateStreamRate in [src/components/donate/streamCalculations.ts](../src/components/donate/streamCalculations.ts).
+
+- **Per-second rate:** ate = deposit / duration_seconds (rounded down to a whole unit)
+- **Amount that streams:** streamed = rate * duration_seconds
+- **Leftover remainder:** emainder = deposit - streamed (stays in the stream balance; if ate is  , submission is blocked)
+
+**Example (100 XLM over 30 days / 2,592,000s, 7 decimals):**
+- Deposit: 1,000,000,000 (100 XLM)
+- Rate: 385/s (1,000,000,000 / 2,592,000, rounded down)
+- Streamed: 997,920,000 (99.792 XLM)
+- Remainder: 2,080,000 ( .208 XLM)

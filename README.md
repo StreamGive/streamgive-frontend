@@ -206,18 +206,25 @@ This table lists every route under `src/app`, who it is meant for, and its techn
 | Route | Audience | Wallet / Admin Required? | Component / Route Type |
 |---|---|---|---|
 | `/` | Public | No | Server Component |
+| `/accessibility` | Public | No | Server Component |
 | `/apply` | NGO Applicant | Yes (Wallet) | Client Component |
 | `/dashboard` | Donor | Yes (Wallet) | Client Component |
 | `/embed/[ngoId]` | Embed Consumer (iframe) | No | Server Component |
+| `/faq` | Public | No | Server Component |
 | `/impact` | Public / Donor / NGO | No | Client Component |
 | `/ngo-admin` | NGO Admin | Yes (Wallet) | Client Component |
 | `/ngos` | Public | No | Server Component |
 | `/ngos/[id]` | Public | No | Server Component |
 | `/ngos/[id]/donate` | Donor | No (Form requires Wallet) | Server Component |
 | `/ngos/[id]/donate/success` | Donor | No | Server Component |
+| `/ngos/compare` | Public / Donor | No | Server Component |
+| `/offline` | Public (seen when the connection drops) | No | Server Component |
 | `/platform-admin` | Platform Admin | Yes (Wallet + `ADMIN_ADDRESS`) | Client Component |
+| `/privacy` | Public | No | Server Component |
 | `/robots.txt` | Search crawlers | No | Metadata Route (`src/app/robots.ts`) |
 | `/sitemap.xml` | Search crawlers | No | Metadata Route (`src/app/sitemap.ts`) |
+| `/terms` | Public | No | Server Component |
+| `/verification` | Public / NGO Applicant | No | Server Component |
 
 See the [Embed Widget Guide](./docs/EMBED.md) for details on embedding the `/embed/[ngoId]` widget.
 

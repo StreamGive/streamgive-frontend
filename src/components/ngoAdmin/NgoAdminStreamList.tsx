@@ -58,10 +58,17 @@ export function NgoAdminStreamList({
   const t = useTranslations('NgoAdminStreamList');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sort, setSort] = useState<SortOption>('date-desc');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const visibleStreams = useMemo(
-    () => applyFilterAndSort(streams, statusFilter, sort),
-    [streams, statusFilter, sort],
+    () => {
+      const filtered = applyFilterAndSort(streams, statusFilter, sort);
+      if (!searchQuery.trim()) return filtered;
+      return filtered.filter((s) =>
+        s.donor.address.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    },
+    [streams, statusFilter, sort, searchQuery],
   );
 
   if (streams.length === 0) {
@@ -101,6 +108,17 @@ export function NgoAdminStreamList({
               </option>
             ))}
           </select>
+        </label>
+
+        <label className="flex items-center gap-2">
+          <span className="font-medium">Search</span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Donor address"
+            className="rounded-md border border-gray-300 px-2 py-1 dark:border-gray-700 dark:bg-gray-900"
+          />
         </label>
       </div>
 

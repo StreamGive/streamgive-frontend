@@ -29,6 +29,10 @@ vi.mock('./stellar', () => ({
   SOROBAN_RPC_URL: 'https://example.invalid',
 }));
 
+vi.mock('./errorReporter', () => ({
+  reportError: vi.fn(),
+}));
+
 /**
  * donationVaultClient.ts keeps its shared-client cache in a module-level
  * variable, so each test re-imports a fresh instance of the module (the
@@ -42,11 +46,7 @@ async function freshDonationVaultClient() {
 
 // Stands in for StreamControls/WithdrawButton: a page with N stream rows
 // renders N components that each call useDonationVaultClient (issue #202).
-function Probe({
-  useDonationVaultClient,
-}: {
-  useDonationVaultClient: () => unknown;
-}) {
+function Probe({ useDonationVaultClient }: { useDonationVaultClient: () => unknown }) {
   useDonationVaultClient();
   return null;
 }
@@ -91,14 +91,16 @@ describe('useDonationVaultClient', () => {
     expect(showToast).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a user-friendly toast instead of the raw error, and logs the real one to the console', async () => {
+  it('reports the error through reportError and shows a user-friendly toast instead of the raw error', async () => {
     const { useDonationVaultClient } = await freshDonationVaultClient();
+    // Re-import the mocked errorReporter so we can assert on it after the
+    // module reset inside freshDonationVaultClient.
+    const { reportError } = await import('./errorReporter');
     // Stands in for the actual failure this was reported against — a
     // missing NEXT_PUBLIC_DONATION_VAULT_CONTRACT_ID throws exactly this
     // developer-facing message from getDonationVaultClient.
     const devError = new Error('NEXT_PUBLIC_DONATION_VAULT_CONTRACT_ID is not set');
     clientFrom.mockRejectedValue(devError);
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     render(<Probe useDonationVaultClient={useDonationVaultClient} />);
 
@@ -112,8 +114,6 @@ describe('useDonationVaultClient', () => {
       'error',
       expect.stringContaining('NEXT_PUBLIC_DONATION_VAULT_CONTRACT_ID'),
     );
-    expect(consoleError).toHaveBeenCalledWith(expect.any(String), devError);
-
-    consoleError.mockRestore();
+    expect(reportError).toHaveBeenCalledWith(devError, 'route');
   });
 });

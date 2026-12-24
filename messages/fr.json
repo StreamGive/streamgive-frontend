@@ -124,7 +124,6 @@
     "retry": "Réessayer",
     "emptyBeforeLink": "Vous n'avez encore lancé aucun flux de dons.",
     "exploreNgos": "Découvrir les ONG",
-    "emptyAfterLink": ".",
     "refreshError": "Impossible d'actualiser — les dernières données chargées sont affichées.",
     "totalStreams": "{count, plural, one {Flux total} other {Flux totaux}}",
     "totalCommitted": "Total engagé",
@@ -654,6 +653,27 @@
       "reject": "Impossible de rejeter la candidature.",
       "revoke": "Impossible de révoquer l'approbation."
     }
+  },
+  "EmbedSnippet": {
+    "title": "Intégrez votre widget de don",
+    "intro": "Collez ceci sur votre propre site pour accepter directement des dons en flux. N'appliquez pas d'attribut <code>sandbox</code> restrictif : la connexion du portefeuille nécessite des fenêtres contextuelles et des scripts.",
+    "size": "Taille",
+    "width": "Largeur",
+    "height": "Hauteur",
+    "preset": {
+      "compact": "Compact (300×500)",
+      "standard": "Standard (400×600)",
+      "wide": "Large (600×400)",
+      "custom": "Personnalisé"
+    },
+    "snippetLabel": "Extrait de code à intégrer",
+    "copy": "Copier l'extrait",
+    "copied": "Extrait copié !",
+    "copyFailed": "Échec de la copie",
+    "srCopied": "Extrait copié dans le presse-papiers.",
+    "srError": "Impossible de copier l'extrait. Sélectionnez le texte ci-dessus et copiez-le manuellement.",
+    "preview": "Aperçu",
+    "previewTitle": "Aperçu du widget de don"
   },
   "Offline": {
     "title": "Vous êtes hors ligne",

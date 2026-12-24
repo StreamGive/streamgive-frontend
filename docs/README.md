@@ -15,6 +15,7 @@ Every guide in the repository, with one line on what it covers.
 - [LOCAL_BACKEND](./LOCAL_BACKEND.md): run the frontend against a local backend and the testnet contracts.
 - [local-backendd](./local-backendd.md): an identical copy of LOCAL_BACKEND.
 - [DEPLOYMENT](./DEPLOYMENT.md): deploy to Vercel or Docker, and the environment variables each needs.
+- [OFFLINE_FALLBACK](./OFFLINE_FALLBACK.md): what the service worker caches, what it never caches, and how to test the offline page.
 - [WALLET_TROUBLESHOOTING](./WALLET_TROUBLESHOOTING.md): fixes for common wallet connection problems.
 - [WALLET_SUPPORT_MATRIX](./WALLET_SUPPORT_MATRIX.md): which wallets the kit offers and what has been tested with each.
 
@@ -31,10 +32,13 @@ Every guide in the repository, with one line on what it covers.
 ## Features
 
 - [ADMIN_AUTH](./ADMIN_AUTH.md): how admin API requests are authenticated with a signed message.
-- [admin-auth-mock](./admin-auth-mock.md): an identical copy of ADMIN_AUTH.
+- [CSP](./CSP.md): Content Security Policy configuration.
+- [ERROR_REPORTING](./ERROR_REPORTING.md): error reporting setup and usage.
+- [RELEASE](./RELEASE.md): release process and checklist.
 - [COMPARE_NGOS](./COMPARE_NGOS.md): how the NGO explorer selects up to three NGOs to compare, where the selection lives, and how the compare page renders it.
 - [EMBED](./EMBED.md): embed the donate widget in an iframe on another site.
 - [I18N](./I18N.md): how translations are wired up and how to add a language.
+- [STREAM_PAUSE](./STREAM_PAUSE.md): backend prerequisites, off-state UI behavior, and how to enable `NEXT_PUBLIC_STREAM_PAUSE_SUPPORTED`.
 - [STATUS_BANNERS](./STATUS_BANNERS.md): when the offline banner and backend status notice appear, how they are tested, and how to change their text.
 
 ## Design and accessibility

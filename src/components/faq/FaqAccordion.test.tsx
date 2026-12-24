@@ -90,4 +90,18 @@ describe('FaqAccordion', () => {
     expect(screen.queryByText('A recurring donation.')).not.toBeVisible();
     expect(screen.queryByText('Yes, at any time.')).not.toBeVisible();
   });
+
+  it('assigns stable anchor ids and opens the matching item from the URL hash', () => {
+    window.history.replaceState(null, '', '#can-i-cancel');
+    render(<FaqAccordion items={items} />);
+
+    expect(document.getElementById('what-is-a-stream')).toBeInTheDocument();
+    expect(document.getElementById('can-i-cancel')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Can I cancel?' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByText('Yes, at any time.')).toBeVisible();
+    window.history.replaceState(null, '', window.location.pathname);
+  });
 });

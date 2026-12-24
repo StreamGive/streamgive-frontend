@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 
+import { CopyAddressButton } from '@/components/common/CopyAddressButton';
 import { ShareButton } from '@/components/common/ShareButton';
 import { DonateQrCode } from '@/components/ngos/DonateQrCode';
 import { getNgo, getStreams, type NgoProfile, type Stream } from '@/lib/api';
@@ -175,14 +176,17 @@ export default async function NgoProfilePage({ params }: Props) {
           </div>
         )}
 
-        <a
-          href={explorerUrl('account', ngo.ownerAddress)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1 inline-block break-all font-mono text-xs text-gray-500 underline dark:text-gray-400"
-        >
-          {ngo.ownerAddress}
-        </a>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <a
+            href={explorerUrl('account', ngo.ownerAddress)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-all font-mono text-xs text-gray-500 underline dark:text-gray-400"
+          >
+            {ngo.ownerAddress}
+          </a>
+          <CopyAddressButton address={ngo.ownerAddress} />
+        </div>
 
         {ngo.description && (
           <p className="mt-6 max-w-2xl whitespace-pre-line text-gray-700 dark:text-gray-300">
