@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { CopyAddressButton } from '@/components/common/CopyAddressButton';
 import { useRevokeNgo } from '@/components/platformAdmin/useRevokeNgo';
@@ -18,6 +19,16 @@ export function VerifiedNgoList({
   const locale = useLocale();
   const t = useTranslations('VerifiedNgoList');
   const { busyId, revokeConfirmId, setRevokeConfirmId, handleRevoke } = revoke;
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredNgos = verifiedNgos.filter((ngo) => {
+    if (!searchQuery.trim()) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      ngo.name.toLowerCase().includes(query) ||
+      ngo.ownerAddress.toLowerCase().includes(query)
+    );
+  });
 
   return (
       <div className="mt-16">
@@ -25,8 +36,18 @@ export function VerifiedNgoList({
         {verifiedNgos.length === 0 ? (
           <p className="mt-4 text-gray-600 dark:text-gray-400">{t('empty')}</p>
         ) : (
-          <ul className="mt-6 space-y-4">
-            {verifiedNgos.map((ngo) => (
+          <>
+            <div className="mt-4">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by name or address"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+              />
+            </div>
+            <ul className="mt-6 space-y-4">
+            {filteredNgos.map((ngo) => (
               <li
                 key={ngo.id}
                 className="flex flex-col gap-4 rounded-lg border border-gray-200 p-6 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800"
@@ -83,6 +104,7 @@ export function VerifiedNgoList({
               </li>
             ))}
           </ul>
+          </>
         )}
       </div>
   );

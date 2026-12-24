@@ -83,3 +83,11 @@ src/components/
   [STATE_CONVENTIONS.md](./STATE_CONVENTIONS.md) — match its wording and
   reuse `RouteLoading`, `RouteError`, `NgoCardSkeleton` and
   `ConnectWalletPrompt` rather than writing new variants.
+## ShareButton
+
+[ShareButton](../src/components/common/ShareButton.tsx) uses 
+avigator.share (Web Share API) when available and falls back to clipboard copy via useCopyToClipboard().
+
+- **Behavior:** Checks 
+avigator.share via useSyncExternalStore (false on SSR); shares ${origin} or location.href; ignores AbortError; falls back to clipboard on other errors or missing API, with ole="status" announcements.
+- **Fallback environments:** Desktop Firefox/unsupported browsers, non-HTTPS/non-localhost contexts, initial SSR render, and runtime share rejections.

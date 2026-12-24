@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useToast } from '@/components/toast/ToastProvider';
 import { useWallet, type WalletSignTransaction } from '@/components/wallet/WalletProvider';
 import type { DonationVaultMethods } from './contractTypes';
+import { reportError } from './errorReporter';
 
 import { DONATION_VAULT_CONTRACT_ID, NETWORK_PASSPHRASE, SOROBAN_RPC_URL } from './stellar';
 
@@ -41,7 +42,12 @@ export async function getDonationVaultClient(
     }),
     new Promise<never>((_, reject) => {
       timeoutSignal.addEventListener('abort', () =>
-        reject(new DOMException('Timed out reaching the donation contract — check your RPC endpoint.', 'TimeoutError')),
+        reject(
+          new DOMException(
+            'Timed out reaching the donation contract — check your RPC endpoint.',
+            'TimeoutError',
+          ),
+        ),
       );
     }),
   ]);
@@ -139,8 +145,9 @@ export function useDonationVaultClient(): {
         if (!cancelled) {
           // The error can be a developer-facing message (e.g. a missing
           // NEXT_PUBLIC_*_CONTRACT_ID env var) that a donor can't act on —
-          // logged for whoever's debugging the deployment, not shown.
-          console.error('Failed to initialize the donation vault client:', err);
+          // routed through the error reporter for whoever's debugging the
+          // deployment, not shown in the UI.
+          reportError(err, 'route');
           const message = "Couldn't reach the donation contract. Please try again shortly.";
           setInitError(message);
           if (!hasToastedInitError) {
@@ -153,8 +160,8 @@ export function useDonationVaultClient(): {
     return () => {
       cancelled = true;
     };
-  // retryCount is intentionally included: incrementing it re-runs the effect
-  // to retry the Client.from() call after a failure or timeout.
+    // retryCount is intentionally included: incrementing it re-runs the effect
+    // to retry the Client.from() call after a failure or timeout.
   }, [address, signTransaction, showToast, retryCount]);
 
   return { client, ready: client !== null, initError, retryInit };

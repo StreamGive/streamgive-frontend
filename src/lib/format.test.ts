@@ -5,11 +5,13 @@ import {
   formatAmountInput,
   formatDate,
   formatDateTime,
+  getAmountErrorReason,
   parseAmount,
   truncateAddress,
 } from './format';
 import { formatAmount, formatTokenAmount, formatTokenTotals } from './format';
 import { formatEstimatedFee, formatRate, formatRemainingDuration } from './format';
+import { tokenLabel, tokenSymbol } from './format';
 import { getNativeAssetAddress, getUsdcAssetAddress } from './stellar';
 
 describe('formatAmount', () => {
@@ -181,6 +183,37 @@ describe('describeAmountError', () => {
 
   it('returns null for a valid amount', () => {
     expect(describeAmountError('5.5')).toBeNull();
+  });
+});
+
+describe('getAmountErrorReason', () => {
+  it('returns null for an empty input', () => {
+    expect(getAmountErrorReason('')).toBeNull();
+    expect(getAmountErrorReason('   ')).toBeNull();
+  });
+
+  it('returns nonPositive for zero', () => {
+    expect(getAmountErrorReason('0')).toBe('nonPositive');
+    expect(getAmountErrorReason('0.0000000')).toBe('nonPositive');
+  });
+
+  it('returns invalid for a negative amount', () => {
+    expect(getAmountErrorReason('-1')).toBe('invalid');
+    expect(getAmountErrorReason('-5.5')).toBe('invalid');
+  });
+
+  it('returns precision for more than the allowed decimal places', () => {
+    expect(getAmountErrorReason('1.23456789')).toBe('precision');
+  });
+
+  it('respects a custom decimals count', () => {
+    expect(getAmountErrorReason('1.1234567', 6)).toBe('precision');
+    expect(getAmountErrorReason('1.123456', 6)).toBeNull();
+  });
+
+  it('returns null for a valid amount', () => {
+    expect(getAmountErrorReason('5.5')).toBeNull();
+    expect(getAmountErrorReason('10')).toBeNull();
   });
 });
 
@@ -375,12 +408,8 @@ describe('date formatting', () => {
   });
 
   it('uses the selected locale for date and time in a fixed time zone', () => {
-    expect(formatDateTime(timestamp, 'en-US', { timeZone: 'UTC' })).toBe(
-      '1/15/2026, 12:30:00 AM',
-    );
-    expect(formatDateTime(timestamp, 'es-ES', { timeZone: 'UTC' })).toBe(
-      '15/1/2026, 0:30:00',
-    );
+    expect(formatDateTime(timestamp, 'en-US', { timeZone: 'UTC' })).toBe('1/15/2026, 12:30:00 AM');
+    expect(formatDateTime(timestamp, 'es-ES', { timeZone: 'UTC' })).toBe('15/1/2026, 0:30:00');
   });
 
   it('respects the requested time zone across a date boundary', () => {
@@ -392,12 +421,38 @@ describe('date formatting', () => {
     document.documentElement.lang = 'es-ES';
     try {
       expect(formatDate(timestamp, undefined, { timeZone: 'UTC' })).toBe('15/1/2026');
-      expect(formatDateTime(timestamp, undefined, { timeZone: 'UTC' })).toBe(
-        '15/1/2026, 0:30:00',
-      );
+      expect(formatDateTime(timestamp, undefined, { timeZone: 'UTC' })).toBe('15/1/2026, 0:30:00');
     } finally {
       document.documentElement.lang = previousLocale;
     }
   });
 });
 
+describe('tokenSymbol', () => {
+  it('returns XLM for the native asset', () => {
+    expect(tokenSymbol(getNativeAssetAddress())).toBe('XLM');
+  });
+
+  it('returns USDC for the configured USDC contract', () => {
+    expect(tokenSymbol(getUsdcAssetAddress())).toBe('USDC');
+  });
+
+  it('returns a shortened address for an unknown contract', () => {
+    expect(tokenSymbol('CABCDEFGHIJKLMNOPQRSTUVWXYZ')).toBe('CABC…WXYZ');
+  });
+});
+
+describe('tokenLabel', () => {
+  it('returns XLM for the native asset', () => {
+    expect(tokenLabel(getNativeAssetAddress())).toBe('XLM');
+  });
+
+  it('returns the full address for the configured USDC contract', () => {
+    expect(tokenLabel(getUsdcAssetAddress())).toBe(getUsdcAssetAddress());
+  });
+
+  it('returns the full address for an unknown contract', () => {
+    const unknown = 'CABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    expect(tokenLabel(unknown)).toBe(unknown);
+  });
+});

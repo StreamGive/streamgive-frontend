@@ -30,6 +30,10 @@ vi.mock('./stellar', () => ({
   SOROBAN_RPC_URL: 'https://example.invalid',
 }));
 
+vi.mock('./errorReporter', () => ({
+  reportError: vi.fn(),
+}));
+
 import { getNgoRegistryClient, useNgoRegistryClient } from './ngoRegistryClient';
 
 describe('getNgoRegistryClient', () => {
@@ -111,10 +115,9 @@ describe('useNgoRegistryClient', () => {
     expect(latest?.initError).toBeNull();
   });
 
-  it('shows a friendly message and logs the real error when initialisation fails', async () => {
+  it('shows a friendly message and reports the error when initialisation fails', async () => {
     const devError = new Error('RPC unreachable');
     clientFrom.mockRejectedValue(devError);
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     render(<Probe />);
 
@@ -122,6 +125,8 @@ describe('useNgoRegistryClient', () => {
     await vi.waitFor(() => expect(showToast).toHaveBeenCalledWith('error', message));
     expect(latest?.initError).toBe(message);
     expect(latest?.ready).toBe(false);
-    expect(consoleError).toHaveBeenCalledWith(expect.any(String), devError);
+
+    const { reportError } = await import('./errorReporter');
+    expect(reportError).toHaveBeenCalledWith(devError, 'route');
   });
 });

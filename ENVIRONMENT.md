@@ -15,6 +15,7 @@ and are **not secret**. Never put credentials or private keys here.
 | `NEXT_PUBLIC_NGO_REGISTRY_CONTRACT_ID` | None in code (empty string). `.env.example` pre-fills the testnet id. | **Yes.** Without it contract calls have no target. | Soroban contract ID of the deployed `NgoRegistry` contract. Find the current value in `streamgive-contracts/deployments.json`. |
 | `NEXT_PUBLIC_USDC_ISSUER` | `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (testnet, silent fallback) | **Yes for mainnet.** Switch to the mainnet issuer. | Stellar account address of Circle's USDC issuer. The USDC token contract address is derived from this value at runtime. |
 | `NEXT_PUBLIC_ADMIN_ADDRESS` | Empty string | Only to show the "Platform Admin" nav link. The backend enforces admin access either way. | Wallet address allowed into `/platform-admin`. Must match the backend's `ADMIN_ADDRESS`. |
+| `NEXT_PUBLIC_STREAM_PAUSE_SUPPORTED` | `false` (`.env.example` sets `"false"`; only the exact string `"true"` enables it) | Only once the backend indexes and returns `PAUSED` stream statuses. | Enables the **Pause** button on active streams in `/dashboard`. See [docs/STREAM_PAUSE.md](./docs/STREAM_PAUSE.md) for backend prerequisites and what visitors see when the flag is off. |
 | `NEXT_PUBLIC_REPORT_EMAIL` | `report@streamgive.org` (fallback when unset or blank; also set in `.env.example`) | No. Set it to send reports to your own inbox. | Contact address used by the "Report this NGO" mailto link on NGO profile pages. |
 
 ## Notes

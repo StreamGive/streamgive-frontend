@@ -1,8 +1,17 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
-export type FaqItem = { question: string; answer: string };
+export type FaqItem = { question: string; answer: string; id?: string };
+
+function slugifyQuestion(question: string): string {
+  return question
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
+}
 
 /** Accordion following the WAI-ARIA disclosure pattern: each question is a
  * button inside a heading, and it controls the answer region below it.
@@ -18,6 +27,27 @@ export function FaqAccordion({
 }) {
   const baseId = useId();
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
+
+  const anchorIds = items.map((item, index) => item.id ?? (slugifyQuestion(item.question) || `faq-${index}`));
+
+  useEffect(() => {
+    function openFromHash() {
+      const hash = window.location.hash.replace(/^#/, '');
+      if (!hash) return;
+      const targetIndex = anchorIds.indexOf(hash);
+      if (targetIndex === -1) return;
+      setOpen((current) => {
+        if (current.has(targetIndex)) return current;
+        const next = new Set(current);
+        next.add(targetIndex);
+        return next;
+      });
+    }
+
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, [anchorIds.join('|')]);
 
   function toggle(index: number) {
     setOpen((current) => {
@@ -48,12 +78,13 @@ export function FaqAccordion({
     </button>
     <div className="divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-800 dark:border-gray-800">
       {items.map((item, index) => {
+        const anchorId = anchorIds[index];
         const buttonId = `${baseId}-q${index}`;
         const panelId = `${baseId}-a${index}`;
         const isOpen = open.has(index);
 
         return (
-          <div key={item.question}>
+          <div key={item.question} id={anchorId}>
             <h2>
               <button
                 type="button"

@@ -90,3 +90,52 @@ describe('ConnectWalletButton connecting state', () => {
     expect(screen.queryByRole('button', { name: 'Connect Wallet' })).not.toBeInTheDocument();
   });
 });
+
+describe('ConnectWalletButton wrong network', () => {
+  beforeEach(() => {
+    mockUseWallet.mockReturnValue({
+      address: ADDRESS,
+      connecting: false,
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      signTransaction: vi.fn(),
+      signMessage: vi.fn(),
+      networkMismatch: true,
+      noWalletOptions: null,
+      dismissNoWalletPrompt: vi.fn(),
+    });
+  });
+
+  it('reveals the explanation from a keyboard-operable toggle instead of a title tooltip', async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<ConnectWalletButton />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Wrong network');
+    const toggle = screen.getByRole('button', { name: 'Wrong network' });
+    expect(toggle).not.toHaveAttribute('title');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(/Your wallet is on a different network/)).not.toBeInTheDocument();
+
+    await user.tab();
+    expect(toggle).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const help = screen.getByText(/Your wallet is on a different network/);
+    expect(help).toBeVisible();
+    expect(toggle).toHaveAttribute('aria-controls', help.id);
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(/Your wallet is on a different network/)).not.toBeInTheDocument();
+  });
+
+  it('shows the translated explanation', async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<ConnectWalletButton />, 'es');
+
+    await user.click(screen.getByRole('button', { name: 'Red incorrecta' }));
+
+    expect(screen.getByText(/Tu billetera está en otra red/)).toBeVisible();
+  });
+});

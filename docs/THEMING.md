@@ -17,16 +17,16 @@ Tailwind's default palette.
 The conventions components follow, pairing a light-mode class with its
 dark-mode counterpart:
 
-| Purpose | Light | Dark |
-| --- | --- | --- |
-| Page background / text | `bg-white` / `text-gray-900` | `dark:bg-gray-950` / `dark:text-gray-100` |
-| Secondary text | `text-gray-600` or `text-gray-500` | `dark:text-gray-400` |
-| Borders / dividers | `border-gray-200` or `border-gray-300` | `dark:border-gray-800` or `dark:border-gray-700` |
-| Primary button (inverts) | `bg-black text-white` | `dark:bg-white dark:text-black` |
-| Secondary button hover | `hover:bg-gray-50` or `hover:bg-gray-100` | `dark:hover:bg-gray-800` |
-| Error text | `text-red-600` | `dark:text-red-400` |
-| Verified / success badge | `bg-green-100 text-green-800` | `dark:bg-green-900 dark:text-green-300` |
-| Focus ring | `focus-visible:ring-teal-600` | `dark:focus-visible:ring-teal-400` |
+| Purpose                  | Light                                     | Dark                                             |
+| ------------------------ | ----------------------------------------- | ------------------------------------------------ |
+| Page background / text   | `bg-white` / `text-gray-900`              | `dark:bg-gray-950` / `dark:text-gray-100`        |
+| Secondary text           | `text-gray-600` or `text-gray-500`        | `dark:text-gray-400`                             |
+| Borders / dividers       | `border-gray-200` or `border-gray-300`    | `dark:border-gray-800` or `dark:border-gray-700` |
+| Primary button (inverts) | `bg-black text-white`                     | `dark:bg-white dark:text-black`                  |
+| Secondary button hover   | `hover:bg-gray-50` or `hover:bg-gray-100` | `dark:hover:bg-gray-800`                         |
+| Error text               | `text-red-600`                            | `dark:text-red-400`                              |
+| Verified / success badge | `bg-green-100 text-green-800`             | `dark:bg-green-900 dark:text-green-300`          |
+| Focus ring               | `focus-visible:ring-teal-600`             | `dark:focus-visible:ring-teal-400`               |
 
 Toast backgrounds (`ToastProvider.tsx`) are a deliberate exception: they're
 solid, floating boxes with white text, so a single shade (chosen for
@@ -48,9 +48,9 @@ of Tailwind's default media-query variant, so the user's explicit choice
 
 - **`src/lib/theme.ts`** holds the `Theme` type, the `localStorage` key, and
   `THEME_INIT_SCRIPT` — a plain string run as an inline `<script>` in
-  `<head>` (see `src/app/layout.tsx`) *before* hydration. It reads the
+  `<head>` (see `src/app/layout.tsx`) _before_ hydration. It reads the
   stored preference (falling back to `matchMedia('(prefers-color-scheme:
-  dark)')`) and adds `dark` or `light` to `<html>` immediately, so the page
+dark)')`) and adds `dark` or `light` to `<html>` immediately, so the page
   never flashes the wrong theme on load.
 - **`ThemeToggle.tsx`** (in the header) reads the already-applied class via
   `getAppliedTheme()` and flips it with `applyTheme()`, which toggles the
@@ -77,6 +77,32 @@ That generates `bg-brand`, `text-brand`, `border-brand`, etc. automatically
 across unrelated components; a one-off still belongs as a plain Tailwind
 utility.
 
+## High contrast theme
+
+High contrast is a separate, accessibility-focused mode (issue #433) layered
+on top of the normal light/dark theme.
+
+- **How it's chosen:** `ThemeToggle` renders a dedicated high-contrast
+  button (half-filled circle, `aria-pressed`) independent of the
+  light/dark/system cycle. On click it toggles the mode on/off.
+- **Storage key:** `localStorage["contrast"]` holds an explicit override:
+  `"on"` or `"off"`. The key is exported as `CONTRAST_STORAGE_KEY` in
+  `src/lib/theme.ts`. When no explicit value is stored, the app follows
+  the OS signal (`prefers-contrast: more`).
+- **Initialization (no flash):** `THEME_INIT_SCRIPT` (inlined in
+  `src/app/layout.tsx` `<head>`) reads `localStorage["contrast"]` before
+  hydration and, when the value is `"on"` or `"off"`, sets
+  `data-contrast="on"|"off"` on `<html>`. Invalid/missing values leave the
+  attribute unset so the CSS media query decides.
+- **Styling:** `src/app/globals.css` applies high-contrast rules in two
+  cases: `html[data-contrast='on']` (explicit user choice) and
+  `@media (prefers-contrast: more)` when `html:not([data-contrast='off'])`
+  (OS preference, unless the user opted out). Both force a black/white
+  palette (`background: #000`, `color: #fff`, `border-color: #fff`), make
+  links yellow and underlined, and draw a thick yellow `:focus-visible`
+  outline so focus never depends on the default ring colors. The explicit
+  `on` mode also pins `color-scheme: dark` for native controls.
+
 ## Adding a new component style
 
 1. Reach for an existing Tailwind utility (from the table above) before
@@ -90,3 +116,7 @@ utility.
    the `.dark`/`.light` classes are on `document.documentElement`, so
    toggling `<html class="dark">` in devtools previews either theme
    without needing `prefers-color-scheme` emulation.
+4. Verify the component under high contrast too (`data-contrast="on"` on
+   `<html>`, or the header toggle): text/links must remain readable and
+   focus indicators must stay visible. Avoid relying on color alone for
+   meaning.
