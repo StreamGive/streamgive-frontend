@@ -1,7 +1,6 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
 
 import { truncateAddress } from '@/lib/format';
 import { NETWORK_NAME } from '@/lib/stellar';
@@ -19,31 +18,17 @@ export function ConnectWalletButton() {
     noWalletOptions,
     dismissNoWalletPrompt,
   } = useWallet();
-  const [networkHelpOpen, setNetworkHelpOpen] = useState(false);
-  const networkHelpId = useId();
 
   if (address) {
     return (
       <span className="flex items-center gap-2">
         {networkMismatch && (
-          <span className="relative inline-block">
-            <button
-              type="button"
-              onClick={() => setNetworkHelpOpen((open) => !open)}
-              aria-expanded={networkHelpOpen}
-              aria-controls={networkHelpId}
-              className="rounded-sm text-xs font-medium text-red-600 underline decoration-dotted underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:text-red-400 dark:focus-visible:ring-teal-400"
-            >
-              <span role="alert">{t('wrongNetwork')}</span>
-            </button>
-            {networkHelpOpen && (
-              <p
-                id={networkHelpId}
-                className="absolute right-0 top-full z-10 mt-2 w-64 rounded-md border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
-              >
-                {t('wrongNetworkHelp', { network: NETWORK_NAME })}
-              </p>
-            )}
+          <span
+            role="alert"
+            title={t('wrongNetworkHelp', { network: NETWORK_NAME })}
+            className="text-xs font-medium text-red-600 dark:text-red-400"
+          >
+            {t('wrongNetwork')}
           </span>
         )}
         <button
