@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import type { Ngo, NgoApplication } from '@/lib/api';
 import { getNgos } from '@/lib/api';
@@ -39,6 +40,8 @@ export function usePlatformAdminData({
   signMessage: Parameters<typeof listNgoApplications>[1];
   showToast: ShowToast;
 }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [applications, setApplications] = useState<NgoApplication[]>([]);
   const [totalApplications, setTotalApplications] = useState(0);
   const [verifiedNgos, setVerifiedNgos] = useState<Ngo[]>([]);
@@ -47,7 +50,23 @@ export function usePlatformAdminData({
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState<ApplicationStatus>('PENDING');
+  
+  const statusParam = searchParams.get('status');
+  const isValidStatus = (s: string | null): s is ApplicationStatus =>
+    s === 'PENDING' || s === 'APPROVED' || s === 'REJECTED';
+  const [statusFilter, setStatusFilterState] = useState<ApplicationStatus>(
+    isValidStatus(statusParam) ? statusParam : 'PENDING'
+  );
+
+  const setStatusFilter = useCallback(
+    (status: ApplicationStatus) => {
+      setStatusFilterState(status);
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('status', status);
+      router.push(`?${params.toString()}`);
+    },
+    [router, searchParams]
+  );
 
   // Only the most recently started refresh may write state, so a slow
   // response for a previous status tab or wallet can't overwrite newer data.

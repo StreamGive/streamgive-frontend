@@ -3,7 +3,7 @@
  * change: add its code here, then add the matching `messages/<code>.json`
  * file — see docs/I18N.md for the full walkthrough.
  */
-export const LOCALES = ['en', 'es'] as const;
+export const LOCALES = ['en', 'es', 'fr'] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
@@ -12,6 +12,7 @@ export const DEFAULT_LOCALE: Locale = 'en';
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: 'English',
   es: 'Español',
+  fr: 'Français',
 };
 
 export function isLocale(value: string | undefined): value is Locale {
