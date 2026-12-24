@@ -11,6 +11,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import { useCopyToClipboard } from '@/lib/useCopyToClipboard';
+
 export type ToastType = 'success' | 'error' | 'info';
 export type ToastAction = { label: string; url: string; copyValue?: string };
 export type Toast = {
