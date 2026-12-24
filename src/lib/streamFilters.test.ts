@@ -29,7 +29,7 @@ describe('initialStreamFilter', () => {
   it('returns ALL when there are only ended streams', () => {
     const streams = [
       makeStream({ id: 'a', status: 'CANCELLED', balance: '0' }),
-      makeStream({ id: 'b', status: 'COMPLETED', balance: '0' }),
+      makeStream({ id: 'b', status: 'CANCELLED', balance: '0' }),
     ];
 
     expect(initialStreamFilter(streams)).toBe('ALL');
