@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formatDate } from '@/lib/format';
@@ -156,5 +156,27 @@ describe('NgoProfilePage', () => {
 
     const expectedExpiry = formatDate(pastExpiry, 'en', { dateStyle: 'medium' });
     expect(screen.getByText(`Verification expired ${expectedExpiry}`)).toBeInTheDocument();
+  });
+
+  it('offers a copy button beside the owner address for pasting into an explorer', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+
+    await renderProfile(NGO);
+
+    const addressLink = screen.getByRole('link', { name: NGO.ownerAddress });
+    expect(addressLink).toHaveAttribute('href', expect.stringContaining(NGO.ownerAddress));
+
+    const copyButton = screen.getByRole('button', { name: `Copy address ${NGO.ownerAddress}` });
+
+    await act(async () => {
+      fireEvent.click(copyButton);
+    });
+
+    expect(writeText).toHaveBeenCalledWith(NGO.ownerAddress);
+    expect(copyButton).toHaveTextContent('Copied!');
+    expect(screen.getAllByRole('status').map((region) => region.textContent)).toContain(
+      'Address copied to clipboard.',
+    );
   });
 });

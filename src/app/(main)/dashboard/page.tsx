@@ -257,13 +257,15 @@ function DashboardContent() {
         )}
 
         {address && !loading && !loadError && streams.length === 0 && (
-          <p className="mt-8 text-gray-600 dark:text-gray-400">
-            {t('emptyBeforeLink')}{' '}
-            <Link href="/ngos" className="underline">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-gray-200 p-6 dark:border-gray-800">
+            <p className="text-gray-600 dark:text-gray-400">{t('emptyBeforeLink')}</p>
+            <Link
+              href="/ngos"
+              className="inline-block rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+            >
               {t('exploreNgos')}
             </Link>
-            {t('emptyAfterLink')}
-          </p>
+          </div>
         )}
 
         {address && !loading && streams.length > 0 && (

@@ -1,10 +1,14 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { NextIntlClientProvider } from 'next-intl';
+import type { ComponentProps } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { APP_URL } from '@/lib/config';
+import { renderWithIntl } from '@/test/renderWithIntl';
 
+import en from '../../../messages/en.json';
 import { EmbedSnippet } from './EmbedSnippet';
 
 const NGO_ID = 'ngo-123';
@@ -28,25 +32,44 @@ describe('EmbedSnippet', () => {
   });
 
   it('renders an iframe snippet using the browser origin and the given NGO id', () => {
-    render(<EmbedSnippet ngoId={NGO_ID} />);
+    renderWithIntl(<EmbedSnippet ngoId={NGO_ID} />);
 
-    const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
+    const textarea = screen.getByRole('textbox', {
+      name: 'Embed code snippet',
+    }) as HTMLTextAreaElement;
     const expectedSrc = `${window.location.origin}/embed/${NGO_ID}`;
 
     expect(textarea.value).toContain(`src="${expectedSrc}"`);
     expect(textarea.value).toMatch(/^<iframe .*<\/iframe>$/);
   });
 
+  it('links the snippet textarea to the section heading', () => {
+    renderWithIntl(<EmbedSnippet ngoId={NGO_ID} />);
+
+    const heading = screen.getByRole('heading', { name: 'Embed your donate widget' });
+    const textarea = screen.getByRole('textbox', { name: 'Embed code snippet' });
+
+    expect(heading).toHaveAttribute('id');
+    expect(textarea).toHaveAttribute('aria-describedby', heading.getAttribute('id'));
+  });
+
   it('falls back to APP_URL for the origin when server-rendered', () => {
     // renderToString has no `window`, so useSyncExternalStore reads its
     // getServerSnapshot argument (APP_URL) instead of window.location.origin.
-    const html = renderToString(<EmbedSnippet ngoId={NGO_ID} />);
+    const messages = en as unknown as NonNullable<
+      ComponentProps<typeof NextIntlClientProvider>['messages']
+    >;
+    const html = renderToString(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <EmbedSnippet ngoId={NGO_ID} />
+      </NextIntlClientProvider>,
+    );
 
     expect(html).toContain(`src=&quot;${APP_URL}/embed/${NGO_ID}&quot;`);
   });
 
   it('renders an iframe preview next to the snippet using the selected width and height', () => {
-    render(<EmbedSnippet ngoId={NGO_ID} />);
+    renderWithIntl(<EmbedSnippet ngoId={NGO_ID} />);
 
     const preview = screen.getByTitle('Donate widget preview') as HTMLIFrameElement;
     expect(preview).toBeInTheDocument();
@@ -57,7 +80,7 @@ describe('EmbedSnippet', () => {
 
   it('updates the preview dimensions when changing size preset', async () => {
     const user = userEvent.setup();
-    render(<EmbedSnippet ngoId={NGO_ID} />);
+    renderWithIntl(<EmbedSnippet ngoId={NGO_ID} />);
 
     const preview = screen.getByTitle('Donate widget preview');
     expect(preview).toHaveAttribute('width', '400');
@@ -77,7 +100,7 @@ describe('EmbedSnippet', () => {
 
   it('updates the preview dimensions when entering custom width and height', async () => {
     const user = userEvent.setup();
-    render(<EmbedSnippet ngoId={NGO_ID} />);
+    renderWithIntl(<EmbedSnippet ngoId={NGO_ID} />);
 
     const preview = screen.getByTitle('Donate widget preview');
     const select = screen.getByRole('combobox', { name: /size/i });
@@ -97,7 +120,7 @@ describe('EmbedSnippet', () => {
   });
 
   it('copies the snippet and announces success', async () => {
-    render(<EmbedSnippet ngoId={NGO_ID} />);
+    renderWithIntl(<EmbedSnippet ngoId={NGO_ID} />);
     const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
     const button = screen.getByRole('button', { name: 'Copy snippet' });
 
@@ -112,7 +135,7 @@ describe('EmbedSnippet', () => {
 
   it('shows an error instead of throwing when the clipboard write rejects', async () => {
     vi.mocked(navigator.clipboard.writeText).mockRejectedValue(new Error('Denied'));
-    render(<EmbedSnippet ngoId={NGO_ID} />);
+    renderWithIntl(<EmbedSnippet ngoId={NGO_ID} />);
     const button = screen.getByRole('button', { name: 'Copy snippet' });
 
     await act(async () => {
@@ -125,4 +148,3 @@ describe('EmbedSnippet', () => {
     );
   });
 });
-

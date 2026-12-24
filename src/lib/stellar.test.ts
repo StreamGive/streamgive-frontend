@@ -6,9 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // Keep real transaction construction while replacing the RPC boundary.
 // ESM namespace exports cannot be reassigned with vi.spyOn.
 const { simulateTransaction, scValToNative, isSimulationError } = vi.hoisted(() => ({
-  simulateTransaction: vi.fn<
-    (transaction: Transaction) => Promise<{ error?: string; result?: { retval: unknown } }>
-  >(),
+  simulateTransaction:
+    vi.fn<
+      (transaction: Transaction) => Promise<{ error?: string; result?: { retval: unknown } }>
+    >(),
   scValToNative: vi.fn<(...args: unknown[]) => bigint>(),
   isSimulationError: vi.fn<(...args: unknown[]) => boolean>(),
 }));
@@ -33,8 +34,7 @@ const MAINNET_PASSPHRASE = 'Public Global Stellar Network ; September 2015';
 
 // A valid-looking dummy Stellar public key (same one stellar.ts uses
 // internally as the throwaway simulation source account).
-const SIMULATION_SOURCE_ACCOUNT =
-  'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
+const SIMULATION_SOURCE_ACCOUNT = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 const TOKEN_ADDRESS = 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM';
 const WALLET_ADDRESS = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 
@@ -163,6 +163,106 @@ describe('getUsdcAssetAddress', () => {
   it('differs from the native asset address', async () => {
     const { getNativeAssetAddress, getUsdcAssetAddress } = await freshStellar(TESTNET_PASSPHRASE);
     expect(getUsdcAssetAddress()).not.toBe(getNativeAssetAddress());
+  });
+});
+
+describe('extractTxHash', () => {
+  // All cases use a plain import — extractTxHash has no env-derived branches.
+  let extractTxHash: (sent?: unknown, tx?: unknown) => string | null;
+
+  beforeEach(async () => {
+    ({ extractTxHash } = await freshStellar(TESTNET_PASSPHRASE));
+  });
+
+  // ── sent.hash ──────────────────────────────────────────────────────────────
+  it('returns sent.hash when present (SentTransaction shape)', () => {
+    expect(extractTxHash({ hash: 'abc123' })).toBe('abc123');
+  });
+
+  // ── sent.txHash ────────────────────────────────────────────────────────────
+  it('returns sent.txHash when present (alternate SDK shape)', () => {
+    expect(extractTxHash({ txHash: 'def456' })).toBe('def456');
+  });
+
+  // sent.hash takes priority over sent.txHash when both exist
+  it('prefers sent.hash over sent.txHash', () => {
+    expect(extractTxHash({ hash: 'first', txHash: 'second' })).toBe('first');
+  });
+
+  // ── sent.sendTransactionResponse.hash ──────────────────────────────────────
+  it('returns sendTransactionResponse.hash (submit-phase wrapper shape)', () => {
+    expect(extractTxHash({ sendTransactionResponse: { hash: 'ghi789' } })).toBe('ghi789');
+  });
+
+  // ── sent.getTransactionResponse.txHash ─────────────────────────────────────
+  it('returns getTransactionResponse.txHash (poll-phase wrapper shape)', () => {
+    expect(extractTxHash({ getTransactionResponse: { txHash: 'jkl012' } })).toBe('jkl012');
+  });
+
+  // ── tx.built.hash() ────────────────────────────────────────────────────────
+  it('falls back to tx.built.hash() and returns its hex-encoded result', () => {
+    const bytes = Buffer.from('deadbeef', 'hex');
+    const built = { hash: () => bytes };
+    expect(extractTxHash(undefined, { built })).toBe('deadbeef');
+  });
+
+  it('handles Uint8Array returned by tx.built.hash()', () => {
+    const bytes = new Uint8Array([0xca, 0xfe, 0xba, 0xbe]);
+    const built = { hash: () => bytes };
+    expect(extractTxHash(undefined, { built })).toBe('cafebabe');
+  });
+
+  it('returns null when tx.built.hash() throws', () => {
+    const built = {
+      hash: () => {
+        throw new Error('hash failed');
+      },
+    };
+    expect(extractTxHash(undefined, { built })).toBeNull();
+  });
+
+  // ── missing / falsy inputs ──────────────────────────────────────────────────
+  it('returns null when both arguments are omitted', () => {
+    expect(extractTxHash()).toBeNull();
+  });
+
+  it('returns null when both arguments are undefined', () => {
+    expect(extractTxHash(undefined, undefined)).toBeNull();
+  });
+
+  it('returns null when both arguments are null', () => {
+    expect(extractTxHash(null, null)).toBeNull();
+  });
+
+  it('returns null for empty objects', () => {
+    expect(extractTxHash({}, {})).toBeNull();
+  });
+
+  // ── unusual / edge-case inputs ──────────────────────────────────────────────
+  it('returns null when sent.hash is not a string (number)', () => {
+    expect(extractTxHash({ hash: 42 })).toBeNull();
+  });
+
+  it('returns null when sent.hash is not a string (object)', () => {
+    expect(extractTxHash({ hash: { nested: 'value' } })).toBeNull();
+  });
+
+  it('returns null when sent.sendTransactionResponse.hash is not a string', () => {
+    expect(extractTxHash({ sendTransactionResponse: { hash: 123 } })).toBeNull();
+  });
+
+  it('returns null when sent.getTransactionResponse.txHash is not a string', () => {
+    expect(extractTxHash({ getTransactionResponse: { txHash: null } })).toBeNull();
+  });
+
+  it('returns null when tx.built is present but hash is not a function', () => {
+    expect(extractTxHash(undefined, { built: { hash: 'notafunction' } })).toBeNull();
+  });
+
+  it('ignores primitive sent values (string, number, boolean)', () => {
+    expect(extractTxHash('raw-string')).toBeNull();
+    expect(extractTxHash(42)).toBeNull();
+    expect(extractTxHash(true)).toBeNull();
   });
 });
 

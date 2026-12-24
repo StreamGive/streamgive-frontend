@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState, useSyncExternalStore } from 'react';
+import { useId, useState, useSyncExternalStore } from 'react';
 
 import { APP_URL } from '@/lib/config';
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard';
@@ -31,6 +31,7 @@ type PresetKey = keyof typeof SIZE_PRESETS;
  */
 export function EmbedSnippet({ ngoId }: { ngoId: string }) {
   const t = useTranslations('EmbedSnippet');
+  const headingId = useId();
   const origin = useSyncExternalStore(
     noopSubscribe,
     () => window.location.origin,
@@ -50,7 +51,9 @@ export function EmbedSnippet({ ngoId }: { ngoId: string }) {
 
   return (
     <div className="mt-8 rounded-lg border border-gray-200 p-6 dark:border-gray-800">
-      <h2 className="font-semibold">{t('title')}</h2>
+      <h2 id={headingId} className="font-semibold">
+        {t('title')}
+      </h2>
       <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
         {t.rich('intro', {
           code: (chunks) => (
@@ -63,7 +66,9 @@ export function EmbedSnippet({ ngoId }: { ngoId: string }) {
         <div className="flex-1">
           <div className="flex flex-wrap items-end gap-3">
             <label className="block">
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('size')}</span>
+              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                {t('size')}
+              </span>
               <select
                 aria-label={t('size')}
                 value={preset}
@@ -81,7 +86,9 @@ export function EmbedSnippet({ ngoId }: { ngoId: string }) {
             {preset === 'custom' && (
               <>
                 <label className="block">
-                  <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('width')}</span>
+                  <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                    {t('width')}
+                  </span>
                   <input
                     type="number"
                     aria-label={t('width')}
@@ -92,7 +99,9 @@ export function EmbedSnippet({ ngoId }: { ngoId: string }) {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('height')}</span>
+                  <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                    {t('height')}
+                  </span>
                   <input
                     type="number"
                     aria-label={t('height')}
@@ -110,6 +119,8 @@ export function EmbedSnippet({ ngoId }: { ngoId: string }) {
             readOnly
             rows={2}
             value={snippet}
+            aria-label={t('snippetLabel')}
+            aria-describedby={headingId}
             onClick={(event) => event.currentTarget.select()}
             className="mt-3 w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-xs dark:border-gray-700 dark:bg-gray-800"
           />
@@ -122,11 +133,7 @@ export function EmbedSnippet({ ngoId }: { ngoId: string }) {
                 : 'border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800'
             }`}
           >
-            {status === 'copied'
-              ? t('copied')
-              : status === 'error'
-              ? t('copyFailed')
-              : t('copy')}
+            {status === 'copied' ? t('copied') : status === 'error' ? t('copyFailed') : t('copy')}
           </button>
           <span role="status" aria-live="polite" className="sr-only">
             {status === 'copied' && t('srCopied')}
@@ -135,7 +142,9 @@ export function EmbedSnippet({ ngoId }: { ngoId: string }) {
         </div>
 
         <div className="shrink-0">
-          <span className="block text-xs font-medium text-gray-500 dark:text-gray-400">{t('preview')}</span>
+          <span className="block text-xs font-medium text-gray-500 dark:text-gray-400">
+            {t('preview')}
+          </span>
           <div className="mt-2 overflow-hidden rounded-md border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
             <iframe
               src={`${origin}/embed/${ngoId}`}

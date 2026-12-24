@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useToast } from '@/components/toast/ToastProvider';
 import { useWallet, type WalletSignTransaction } from '@/components/wallet/WalletProvider';
 import type { NgoRegistryMethods } from './contractTypes';
+import { reportError } from './errorReporter';
 
 import { NETWORK_PASSPHRASE, NGO_REGISTRY_CONTRACT_ID, SOROBAN_RPC_URL } from './stellar';
 
@@ -37,7 +38,12 @@ export async function getNgoRegistryClient(
     }),
     new Promise<never>((_, reject) => {
       timeoutSignal.addEventListener('abort', () =>
-        reject(new DOMException('Timed out reaching the NGO registry contract — check your RPC endpoint.', 'TimeoutError')),
+        reject(
+          new DOMException(
+            'Timed out reaching the NGO registry contract — check your RPC endpoint.',
+            'TimeoutError',
+          ),
+        ),
       );
     }),
   ]);
@@ -91,8 +97,9 @@ export function useNgoRegistryClient(): {
         if (!cancelled) {
           // The error can be a developer-facing message (e.g. a missing
           // NEXT_PUBLIC_*_CONTRACT_ID env var) that a visitor can't act on —
-          // logged for whoever's debugging the deployment, not shown.
-          console.error('Failed to initialize the NGO registry client:', err);
+          // routed through the error reporter for whoever's debugging the
+          // deployment, not shown in the UI.
+          reportError(err, 'route');
           const message = "Couldn't reach the NGO registry contract. Please try again shortly.";
           setInitError(message);
           showToast('error', message);
@@ -102,8 +109,8 @@ export function useNgoRegistryClient(): {
     return () => {
       cancelled = true;
     };
-  // retryCount is intentionally included: incrementing it re-runs the effect
-  // to retry the Client.from() call after a failure or timeout.
+    // retryCount is intentionally included: incrementing it re-runs the effect
+    // to retry the Client.from() call after a failure or timeout.
   }, [address, signTransaction, showToast, retryCount]);
 
   return { client, ready: client !== null, initError, retryInit };

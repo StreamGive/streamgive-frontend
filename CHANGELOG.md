@@ -56,6 +56,11 @@ work to date.
   confirmation step before withdrawing.
 - Status filtering on the donor dashboard stream list, and a live
   estimated balance shown for active streams.
+- Monthly amount picker on the donate form for specifying donations as a
+  monthly amount.
+- Pause and resume controls for streams on the donor dashboard.
+- NGO comparison page for reviewing multiple NGOs side by side.
+- Public verification page explaining how NGO verification works.
 
 ### Changed
 

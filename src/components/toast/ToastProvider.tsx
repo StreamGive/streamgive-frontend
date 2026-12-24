@@ -11,8 +11,10 @@ import {
   type ReactNode,
 } from 'react';
 
+import { useCopyToClipboard } from '@/lib/useCopyToClipboard';
+
 export type ToastType = 'success' | 'error' | 'info';
-export type ToastAction = { label: string; url: string };
+export type ToastAction = { label: string; url: string; copyValue?: string };
 export type Toast = {
   id: number;
   type: ToastType;
@@ -57,6 +59,8 @@ export function ToastProvider({
   hideHost?: boolean;
 }) {
   const t = useTranslations('Toast');
+  const tc = useTranslations('CopyLinkButton');
+  const { status: copyStatus, copy: copyValue } = useCopyToClipboard();
   const [toasts, setToasts] = useState<Toast[]>([]);
   // Mirrors `toasts` synchronously (state updates don't land until the next
   // render), so showToast can look up "is this a duplicate of what's on
@@ -180,14 +184,38 @@ export function ToastProvider({
                     {toast.count > 1 ? ` (×${toast.count})` : ''}
                   </p>
                   {toast.action && (
-                    <a
-                      href={toast.action.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1 inline-block text-xs font-semibold underline underline-offset-2 opacity-90 hover:opacity-100"
-                    >
-                      {toast.action.label}
-                    </a>
+                    <div className="mt-1 flex items-center gap-2">
+                      <a
+                        href={toast.action.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block text-xs font-semibold underline underline-offset-2 opacity-90 hover:opacity-100"
+                      >
+                        {toast.action.label}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const match = toast.action?.url.match(/\/tx\/([^/?#]+)/);
+                          const valueToCopy = toast.action?.copyValue ?? match?.[1] ?? toast.action?.url ?? '';
+                          if (valueToCopy) void copyValue(valueToCopy);
+                        }}
+                        aria-label={
+                          copyStatus === 'copied'
+                            ? tc('copied')
+                            : copyStatus === 'error'
+                              ? tc('failed')
+                              : tc('copy')
+                        }
+                        className="rounded border border-white/30 px-1.5 py-0.5 text-[11px] font-medium opacity-90 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      >
+                        {copyStatus === 'copied' ? tc('copied') : copyStatus === 'error' ? tc('failed') : tc('copy')}
+                      </button>
+                      <span role="status" aria-live="polite" className="sr-only">
+                        {copyStatus === 'copied' && tc('announceCopied')}
+                        {copyStatus === 'error' && tc('announceFailed')}
+                      </span>
+                    </div>
                   )}
                 </div>
                 <button

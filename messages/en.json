@@ -124,7 +124,6 @@
     "retry": "Retry",
     "emptyBeforeLink": "You haven't started any streams yet.",
     "exploreNgos": "Explore NGOs",
-    "emptyAfterLink": ".",
     "refreshError": "Couldn't refresh — showing the last numbers we loaded.",
     "totalStreams": "{count, plural, one {Total stream} other {Total streams}}",
     "totalCommitted": "Total committed",
@@ -575,6 +574,27 @@
     "balance": "Balance {amount}",
     "withdrawn": "Withdrawn {amount}",
     "viewDetails": "View details"
+  },
+  "EmbedSnippet": {
+    "title": "Embed your donate widget",
+    "intro": "Paste this on your own website to accept streaming donations directly. Don't apply a restrictive <code>sandbox</code> attribute — wallet connection needs popups and scripts.",
+    "size": "Size",
+    "width": "Width",
+    "height": "Height",
+    "preset": {
+      "compact": "Compact (300×500)",
+      "standard": "Standard (400×600)",
+      "wide": "Wide (600×400)",
+      "custom": "Custom"
+    },
+    "snippetLabel": "Embed code snippet",
+    "copy": "Copy snippet",
+    "copied": "Snippet copied!",
+    "copyFailed": "Copy failed",
+    "srCopied": "Snippet copied to clipboard.",
+    "srError": "Could not copy the snippet. Select the text above and copy it manually.",
+    "preview": "Preview",
+    "previewTitle": "Donate widget preview"
   },
   "Offline": {
     "title": "You are offline",
