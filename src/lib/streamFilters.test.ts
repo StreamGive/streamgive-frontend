@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Stream } from '@/lib/api';
 
-import { filterStreams, sortStreams, type SortOrder } from './streamFilters';
+import { filterStreams, initialStreamFilter, sortStreams, type SortOrder } from './streamFilters';
 
 function makeStream(overrides: Partial<Stream> = {}): Stream {
   return {
@@ -20,6 +20,30 @@ function makeStream(overrides: Partial<Stream> = {}): Stream {
     ...overrides,
   };
 }
+
+describe('initialStreamFilter', () => {
+  it('returns ALL when there are no streams', () => {
+    expect(initialStreamFilter([])).toBe('ALL');
+  });
+
+  it('returns ALL when there are only ended streams', () => {
+    const streams = [
+      makeStream({ id: 'a', status: 'CANCELLED', balance: '0' }),
+      makeStream({ id: 'b', status: 'CANCELLED', balance: '0' }),
+    ];
+
+    expect(initialStreamFilter(streams)).toBe('ALL');
+  });
+
+  it('returns ACTIVE when there is a mix of ended and active streams', () => {
+    const streams = [
+      makeStream({ id: 'a', status: 'CANCELLED', balance: '0' }),
+      makeStream({ id: 'b', status: 'ACTIVE', balance: '500' }),
+    ];
+
+    expect(initialStreamFilter(streams)).toBe('ACTIVE');
+  });
+});
 
 describe('filterStreams', () => {
   it('keeps only streams for the given token', () => {
