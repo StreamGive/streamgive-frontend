@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { ApplicationReviewActions } from '@/components/platformAdmin/ApplicationReviewActions';
@@ -33,6 +34,14 @@ export function ApplicationQueue({
 }) {
   const locale = useLocale();
   const t = useTranslations('ApplicationQueue');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+  
+  const sortedApplications = [...applications].sort((a, b) => {
+    const dateA = new Date(a.createdAt).getTime();
+    const dateB = new Date(b.createdAt).getTime();
+    return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+  });
+  
   const statusLabels = {
     PENDING: t('pending'),
     APPROVED: t('approved'),
@@ -104,8 +113,33 @@ export function ApplicationQueue({
         )}
 
         {!loading && applications.length > 0 && (
-          <ul className="mt-8 space-y-4">
-            {applications.map((app) => (
+          <>
+            <div className="mt-6 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setSortOrder('newest')}
+                className={`rounded-md px-3 py-1 text-sm font-medium ${
+                  sortOrder === 'newest'
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                }`}
+              >
+                Newest First
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortOrder('oldest')}
+                className={`rounded-md px-3 py-1 text-sm font-medium ${
+                  sortOrder === 'oldest'
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                }`}
+              >
+                Oldest First
+              </button>
+            </div>
+            <ul className="mt-4 space-y-4">
+              {sortedApplications.map((app) => (
               <li
                 key={app.id}
                 className="rounded-lg border border-gray-200 p-6 dark:border-gray-800"
@@ -142,6 +176,7 @@ export function ApplicationQueue({
               </li>
             ))}
           </ul>
+          </>
         )}
 
         {!loading && applications.length > 0 && applications.length < totalApplications && (
