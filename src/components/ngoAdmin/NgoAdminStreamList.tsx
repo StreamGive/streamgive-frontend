@@ -7,6 +7,7 @@ import { CopyAddressButton } from '@/components/common/CopyAddressButton';
 import { WithdrawButton } from '@/components/ngoAdmin/WithdrawButton';
 import type { Stream } from '@/lib/api';
 import { formatTokenAmount, truncateAddress } from '@/lib/format';
+import { buildNgoStreamsCsv } from '@/lib/csv';
 
 type StatusFilter = 'all' | 'active' | 'cancelled';
 type SortOption = 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc';
@@ -70,6 +71,17 @@ export function NgoAdminStreamList({
     },
     [streams, statusFilter, sort, searchQuery],
   );
+
+  const handleExportCsv = () => {
+    const csv = buildNgoStreamsCsv(visibleStreams);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ngo-streams.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   if (streams.length === 0) {
     return (
