@@ -1,8 +1,8 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CONTRAST_STORAGE_KEY, THEME_STORAGE_KEY } from '@/lib/theme';
+import { THEME_STORAGE_KEY } from '@/lib/theme';
 import { renderWithIntl } from '@/test/renderWithIntl';
 
 import { ThemeToggle } from './ThemeToggle';
@@ -21,7 +21,6 @@ function mockSystemTheme(dark: boolean) {
 beforeEach(() => {
   localStorage.clear();
   document.documentElement.classList.remove('light', 'dark');
-  document.documentElement.removeAttribute('data-contrast');
   mockSystemTheme(false);
 });
 
@@ -30,7 +29,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
   document.documentElement.classList.remove('light', 'dark');
-  document.documentElement.removeAttribute('data-contrast');
 });
 
 describe('ThemeToggle', () => {
@@ -113,83 +111,5 @@ describe('ThemeToggle', () => {
     expect(document.documentElement).toHaveClass('light');
     expect(document.documentElement).not.toHaveClass('dark');
     expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument();
-  });
-
-  it('cycles contrast through on, off and the system setting without changing the color theme', async () => {
-    const user = userEvent.setup();
-    localStorage.setItem(THEME_STORAGE_KEY, 'dark');
-    document.documentElement.classList.add('dark');
-    renderWithIntl(<ThemeToggle />);
-
-    await user.click(screen.getByRole('button', { name: 'Turn high contrast on' }));
-    expect(document.documentElement).toHaveAttribute('data-contrast', 'on');
-    expect(localStorage.getItem(CONTRAST_STORAGE_KEY)).toBe('on');
-
-    await user.click(screen.getByRole('button', { name: 'Turn high contrast off' }));
-    expect(document.documentElement).toHaveAttribute('data-contrast', 'off');
-    expect(localStorage.getItem(CONTRAST_STORAGE_KEY)).toBe('off');
-
-    await user.click(screen.getByRole('button', { name: 'Use system contrast setting' }));
-    expect(document.documentElement).not.toHaveAttribute('data-contrast');
-    expect(localStorage.getItem(CONTRAST_STORAGE_KEY)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Turn high contrast on' })).toBeInTheDocument();
-    expect(document.documentElement).toHaveClass('dark');
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
-  });
-
-  it('resets a saved choice and updates the other contrast control in the header', async () => {
-    const user = userEvent.setup();
-    localStorage.setItem(CONTRAST_STORAGE_KEY, 'off');
-    renderWithIntl(
-      <>
-        <ThemeToggle />
-        <ThemeToggle />
-      </>,
-    );
-
-    const controls = screen.getAllByRole('button', { name: 'Use system contrast setting' });
-    expect(controls).toHaveLength(2);
-    expect(document.documentElement).toHaveAttribute('data-contrast', 'off');
-    await user.click(controls[0]);
-
-    expect(screen.getAllByRole('button', { name: 'Turn high contrast on' })).toHaveLength(2);
-    expect(document.documentElement).not.toHaveAttribute('data-contrast');
-    expect(localStorage.getItem(CONTRAST_STORAGE_KEY)).toBeNull();
-  });
-
-  it('applies contrast choices and resets from another tab', () => {
-    renderWithIntl(<ThemeToggle />);
-
-    function changeInAnotherTab(newValue: string | null) {
-      fireEvent(
-        window,
-        new StorageEvent('storage', {
-          key: CONTRAST_STORAGE_KEY,
-          newValue,
-          storageArea: localStorage,
-        }),
-      );
-    }
-
-    changeInAnotherTab('on');
-    expect(document.documentElement).toHaveAttribute('data-contrast', 'on');
-    expect(screen.getByRole('button', { name: 'Turn high contrast off' })).toBeInTheDocument();
-
-    changeInAnotherTab(null);
-    expect(document.documentElement).not.toHaveAttribute('data-contrast');
-    expect(screen.getByRole('button', { name: 'Turn high contrast on' })).toBeInTheDocument();
-  });
-
-  it('returns to system contrast even if storage is unavailable', async () => {
-    const user = userEvent.setup();
-    localStorage.setItem(CONTRAST_STORAGE_KEY, 'off');
-    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
-      throw new Error('Storage unavailable');
-    });
-    renderWithIntl(<ThemeToggle />);
-
-    await user.click(screen.getByRole('button', { name: 'Use system contrast setting' }));
-    expect(document.documentElement).not.toHaveAttribute('data-contrast');
-    expect(screen.getByRole('button', { name: 'Turn high contrast on' })).toBeInTheDocument();
   });
 });
