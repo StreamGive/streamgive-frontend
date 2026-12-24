@@ -59,6 +59,8 @@ work to date.
 - Monthly amount picker on the donate form for specifying donations as a
   monthly amount.
 - Pause and resume controls for streams on the donor dashboard.
+- NGO comparison page for reviewing multiple NGOs side by side.
+- Public verification page explaining how NGO verification works.
 
 ### Changed
 
