@@ -95,26 +95,6 @@ function ContrastIcon() {
 
 const CYCLE: ThemePreference[] = ['light', 'dark', 'system'];
 
-type ContrastPreference = 'on' | 'off' | 'system';
-const CONTRAST_CHANGE_EVENT = 'streamgive:contrast-change';
-const NEXT_CONTRAST: Record<ContrastPreference, ContrastPreference> = {
-  system: 'on',
-  on: 'off',
-  off: 'system',
-};
-
-function readContrastPreference(value: string | null): ContrastPreference {
-  return value === 'on' || value === 'off' ? value : 'system';
-}
-
-function applyContrastPreference(preference: ContrastPreference): void {
-  if (preference === 'system') {
-    document.documentElement.removeAttribute('data-contrast');
-  } else {
-    document.documentElement.setAttribute('data-contrast', preference);
-  }
-}
-
 function nextPreference(current: ThemePreference): ThemePreference {
   return CYCLE[(CYCLE.indexOf(current) + 1) % CYCLE.length];
 }
@@ -140,7 +120,7 @@ export function ThemeToggle() {
   const t = useTranslations('ThemeToggle');
   const [preference, setPreference] = useState<ThemePreference>('system');
   const [mounted, setMounted] = useState(false);
-  const [contrast, setContrast] = useState<ContrastPreference>('system');
+  const [contrast, setContrast] = useState(false);
 
   // On mount: read the stored preference and start listening for cross-tab
   // changes and OS theme changes.
@@ -150,31 +130,17 @@ export function ThemeToggle() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPreference(getStoredPreference());
     setMounted(true);
-    let storedContrast = document.documentElement.getAttribute('data-contrast');
-    try {
-      storedContrast = localStorage.getItem(CONTRAST_STORAGE_KEY);
-    } catch {
-      // Keep the preference already applied to the page if storage is unavailable.
-    }
-    const initialContrast = readContrastPreference(storedContrast);
-    applyContrastPreference(initialContrast);
-    setContrast(initialContrast);
-
-    // The header mounts separate desktop and mobile controls in the same tab.
-    function syncContrast(): void {
-      setContrast(readContrastPreference(document.documentElement.getAttribute('data-contrast')));
-    }
+    // High contrast: an explicit choice wins, otherwise follow prefers-contrast.
+    const explicit = document.documentElement.getAttribute('data-contrast');
+    setContrast(
+      explicit
+        ? explicit === 'on'
+        : (window.matchMedia?.('(prefers-contrast: more)').matches ?? false),
+    );
 
     // Cross-tab sync: another tab wrote a new value (or cleared it) in
     // localStorage — mirror it here without reloading the page.
     function handleStorage(event: StorageEvent): void {
-      if (
-        event.storageArea === localStorage &&
-        (event.key === CONTRAST_STORAGE_KEY || event.key === null)
-      ) {
-        applyContrastPreference(readContrastPreference(event.newValue));
-        syncContrast();
-      }
       if (event.key !== 'theme') return;
       const incoming: ThemePreference =
         event.newValue === 'dark' || event.newValue === 'light' ? event.newValue : 'system';
@@ -185,11 +151,7 @@ export function ThemeToggle() {
     }
 
     window.addEventListener('storage', handleStorage);
-    window.addEventListener(CONTRAST_CHANGE_EVENT, syncContrast);
-    return () => {
-      window.removeEventListener('storage', handleStorage);
-      window.removeEventListener(CONTRAST_CHANGE_EVENT, syncContrast);
-    };
+    return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
   // OS theme listener — only active while the user is in 'system' mode.
@@ -218,18 +180,14 @@ export function ThemeToggle() {
   }
 
   function toggleContrast(): void {
-    const next = NEXT_CONTRAST[contrast];
-    applyContrastPreference(next);
+    const next = !contrast;
+    document.documentElement.setAttribute('data-contrast', next ? 'on' : 'off');
     try {
-      if (next === 'system') {
-        localStorage.removeItem(CONTRAST_STORAGE_KEY);
-      } else {
-        localStorage.setItem(CONTRAST_STORAGE_KEY, next);
-      }
+      localStorage.setItem(CONTRAST_STORAGE_KEY, next ? 'on' : 'off');
     } catch {
-      // Storage unavailable; the choice still applies for this session.
+      // Storage unavailable — the choice still applies for this session.
     }
-    window.dispatchEvent(new Event(CONTRAST_CHANGE_EVENT));
+    setContrast(next);
   }
 
   // Derive the visual theme for rendering (system resolves to the current OS
@@ -259,35 +217,20 @@ export function ThemeToggle() {
       )
     : t('toggleTheme');
 
-  const contrastLabel = mounted
-    ? t(
-        contrast === 'system'
-          ? 'turnContrastOn'
-          : contrast === 'on'
-            ? 'turnContrastOff'
-            : 'useSystemContrast',
-      )
-    : t('highContrast');
-
   const buttonClass =
     'rounded-md p-2 text-gray-600 hover:bg-gray-100 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white dark:focus-visible:ring-teal-400';
 
   return (
     <>
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={label}
-        title={label}
-        className={buttonClass}
-      >
+      <button type="button" onClick={toggle} aria-label={label} title={label} className={buttonClass}>
         {mounted && icon}
       </button>
       <button
         type="button"
         onClick={toggleContrast}
-        aria-label={contrastLabel}
-        title={contrastLabel}
+        aria-label={t('highContrast')}
+        aria-pressed={mounted && contrast}
+        title={t('highContrast')}
         className={buttonClass}
       >
         <ContrastIcon />
