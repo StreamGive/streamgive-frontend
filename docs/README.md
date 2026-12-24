@@ -34,9 +34,11 @@ Every guide in the repository, with one line on what it covers.
 - [CSP](./CSP.md): Content Security Policy configuration.
 - [ERROR_REPORTING](./ERROR_REPORTING.md): error reporting setup and usage.
 - [RELEASE](./RELEASE.md): release process and checklist.
+- [COMPARE_NGOS](./COMPARE_NGOS.md): how the NGO explorer selects up to three NGOs to compare, where the selection lives, and how the compare page renders it.
 - [EMBED](./EMBED.md): embed the donate widget in an iframe on another site.
 - [I18N](./I18N.md): how translations are wired up and how to add a language.
 - [STREAM_PAUSE](./STREAM_PAUSE.md): backend prerequisites, off-state UI behavior, and how to enable `NEXT_PUBLIC_STREAM_PAUSE_SUPPORTED`.
+- [STATUS_BANNERS](./STATUS_BANNERS.md): when the offline banner and backend status notice appear, how they are tested, and how to change their text.
 
 ## Design and accessibility
 
