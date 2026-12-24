@@ -125,20 +125,17 @@ describe('applyThemePreference', () => {
   it.each([
     [true, 'dark', 'light'],
     [false, 'light', 'dark'],
-  ] as const)(
-    'resolves system mode when dark preference is %s',
-    (dark, expected, opposite) => {
-      mockSystemTheme(dark);
-      localStorage.setItem(THEME_STORAGE_KEY, opposite);
-      document.documentElement.classList.add(opposite);
+  ] as const)('resolves system mode when dark preference is %s', (dark, expected, opposite) => {
+    mockSystemTheme(dark);
+    localStorage.setItem(THEME_STORAGE_KEY, opposite);
+    document.documentElement.classList.add(opposite);
 
-      applyThemePreference('system');
+    applyThemePreference('system');
 
-      expect(document.documentElement).toHaveClass(expected);
-      expect(document.documentElement).not.toHaveClass(opposite);
-      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
-    },
-  );
+    expect(document.documentElement).toHaveClass(expected);
+    expect(document.documentElement).not.toHaveClass(opposite);
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+  });
 
   it('still applies an explicit preference when storage writes fail', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
@@ -225,12 +222,27 @@ describe('THEME_INIT_SCRIPT', () => {
     expect(html).toHaveAttribute('data-contrast', stored);
   });
 
-  it.each([null, '', 'high'])('leaves data-contrast unset for the stored value %s', (stored) => {
-    if (stored !== null) localStorage.setItem(CONTRAST_STORAGE_KEY, stored);
+  it.each([null, '', 'high', 'invalid', 'ON'])(
+    'leaves data-contrast unset for the stored value %s',
+    (stored) => {
+      if (stored !== null) localStorage.setItem(CONTRAST_STORAGE_KEY, stored);
+
+      const html = runThemeInitScript();
+
+      expect(html).not.toHaveAttribute('data-contrast');
+    },
+  );
+
+  it('leaves data-contrast unset when contrast storage is blocked', () => {
+    const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
+      if (key === CONTRAST_STORAGE_KEY) throw new Error('Storage unavailable');
+      return null;
+    });
 
     const html = runThemeInitScript();
 
     expect(html).not.toHaveAttribute('data-contrast');
+    expect(getItem).toHaveBeenCalledWith(CONTRAST_STORAGE_KEY);
   });
 
   it('does not throw when storage is unavailable before hydration', () => {
@@ -238,7 +250,11 @@ describe('THEME_INIT_SCRIPT', () => {
       throw new Error('Storage unavailable');
     });
 
-    expect(() => runThemeInitScript()).not.toThrow();
+    let html!: HTMLElement;
+    expect(() => {
+      html = runThemeInitScript();
+    }).not.toThrow();
+    expect(html).not.toHaveAttribute('data-contrast');
     expect(getItem).toHaveBeenCalledWith(THEME_STORAGE_KEY);
   });
 });
