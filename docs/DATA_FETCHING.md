@@ -68,6 +68,65 @@ The NGO and profile fetches that run on the server use a separate
 30-second `revalidate` cache window. That is not a polling interval; see the
 section above.
 
+## Shared hooks
+
+### `useSharedClock`
+
+[`src/lib/useSharedClock.ts`](../src/lib/useSharedClock.ts) provides one shared
+"now" timestamp for UI that needs to update on a clock, such as estimated
+stream balances and relative-time labels.
+
+- **Inputs:** none.
+- **Return value:** `number` - the current `Date.now()` value. On the server
+  render it returns `0` (`getServerSnapshot`), so clock-derived estimates should
+  only appear after hydration.
+- **How it works:** built on `useSyncExternalStore`. All subscribers share one
+  module-level `now` value and one `setInterval` tick (`TICK_MS = 1000`).
+- **Lifecycle and cleanup:** the first subscriber registers a `visibilitychange`
+  listener and starts the interval when the document is visible (it also ticks
+  immediately). When the tab becomes hidden, the interval is cleared. When the
+  tab becomes visible again and there are still subscribers, it restarts and
+  ticks immediately. When the last subscriber unsubscribes, the interval is
+  cleared and the `visibilitychange` listener is removed. No network requests
+  are made.
+
+### `useDonorStreams`
+
+[`src/lib/useDonorStreams.ts`](../src/lib/useDonorStreams.ts) loads the streams
+for a connected donor wallet and keeps them fresh while the donor dashboard is
+open.
+
+- **Inputs:**
+  - `address: string | null` - the connected donor wallet address. When `null`,
+    there is nothing to load.
+  - `onFirstLoad?: (streams: Stream[]) => void` - optional callback invoked
+    after a successful fetch when `firstLoadDone` is still `false`. The latest
+    callback is read from a ref. `firstLoadDone` is set after the first
+    successful callback and is reset only when `address` is falsy (the
+    `refresh()` no-address path clears it); changing from one non-null address
+    to another does not reset it.
+- **Return value:** `{ streams: Stream[]; loading: boolean; loadError: boolean; refresh: () => void }`
+  - `streams` - the latest stream list for the current address (empty array when
+    no address is selected or before data is available).
+  - `loading` - `true` while the initial/address-change fetch is in flight.
+  - `loadError` - `true` when the latest current request fails.
+  - `refresh` - manually re-fetches the current donor's streams.
+- **How it works:** when `address` changes, stale state is cleared during render
+  (`streams` reset, error cleared, loading set to `true`) to avoid showing the
+  previous wallet's streams. `refresh()` uses `useLatestRequest` so only the
+  most recent request can update state; it calls `getStreams({ donor: address }, signal)`.
+- **Polling and updates:** after mount/address change, it performs a fetch. It
+  also uses `usePolling` with `intervalMs = 30_000`, `enabled = Boolean(address)`,
+  and the same request guard. Background polls are quiet (they do not flip
+  `loading` to `true`), but a current poll response updates `streams`, clears
+  `loadError`, and clears `loading`. Starting a poll/manual refresh supersedes
+  an in-flight request; stale or aborted responses are ignored.
+- **Lifecycle and cleanup:** `useLatestRequest` aborts/cancels the in-flight
+  request on unmount and whenever a newer request begins. `usePolling` stops its
+  interval and visibility listener on cleanup (and pauses while hidden). If
+  `address` becomes falsy, `refresh()` cancels outstanding work, clears streams,
+  and resets the first-load guard.
+
 When a poll fails, the dashboard and impact page keep showing the last data
 they loaded and show a refresh error rather than blanking the list.
 
