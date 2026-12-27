@@ -607,6 +607,11 @@
     "description": "Answers about streams, fees, cancelling, refunds and wallets.",
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
+    "searchLabel": "Search questions",
+    "searchPlaceholder": "Search questions…",
+    "clearSearch": "Clear search",
+    "resultCount": "{count, plural, one {# question} other {# questions}}",
+    "noResults": "No questions match \"{query}\".",
     "items": [
       {
         "question": "What is a stream?",

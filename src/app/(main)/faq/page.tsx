@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { FaqAccordion, type FaqItem } from '@/components/faq/FaqAccordion';
+import { type FaqItem } from '@/components/faq/FaqAccordion';
+import { FaqSearch } from '@/components/faq/FaqSearch';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Faq');
@@ -19,11 +20,7 @@ export default async function FaqPage() {
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <p className="mt-2 max-w-2xl text-gray-600 dark:text-gray-400">{t('description')}</p>
       <div className="mt-8 max-w-2xl">
-        <FaqAccordion
-          items={items}
-          expandAllLabel={t('expandAll')}
-          collapseAllLabel={t('collapseAll')}
-        />
+        <FaqSearch items={items} />
       </div>
     </main>
   );

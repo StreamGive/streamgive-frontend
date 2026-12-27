@@ -607,6 +607,11 @@
     "description": "Respuestas sobre flujos, comisiones, cancelaciones, reembolsos y billeteras.",
     "expandAll": "Expandir todo",
     "collapseAll": "Contraer todo",
+    "searchLabel": "Buscar preguntas",
+    "searchPlaceholder": "Buscar preguntas…",
+    "clearSearch": "Borrar búsqueda",
+    "resultCount": "{count, plural, one {# pregunta} other {# preguntas}}",
+    "noResults": "Ninguna pregunta coincide con \"{query}\".",
     "items": [
       {
         "question": "¿Qué es un flujo?",

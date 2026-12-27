@@ -504,6 +504,11 @@
     "description": "Réponses sur les flux, les frais, l'annulation, les remboursements et les portefeuilles.",
     "expandAll": "Tout développer",
     "collapseAll": "Tout réduire",
+    "searchLabel": "Rechercher des questions",
+    "searchPlaceholder": "Rechercher des questions…",
+    "clearSearch": "Effacer la recherche",
+    "resultCount": "{count, plural, one {# question} other {# questions}}",
+    "noResults": "Aucune question ne correspond à « {query} ».",
     "items": [
       {
         "question": "Qu'est-ce qu'un flux ?",
