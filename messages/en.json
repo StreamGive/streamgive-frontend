@@ -244,6 +244,7 @@
     "mostActiveStreams": "Most active streams",
     "mostCommitted": "Most committed",
     "noSearchResults": "No NGOs match \"{query}\".",
+    "clearSearch": "Clear search",
     "verified": "Verified",
     "committed": "Committed",
     "streams": "Streams",

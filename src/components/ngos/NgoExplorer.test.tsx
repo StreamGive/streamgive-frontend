@@ -197,6 +197,23 @@ describe('NgoExplorer', () => {
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
   });
 
+  it('clears the query and focuses the search box without resetting the sort', () => {
+    mockSearchParams = new URLSearchParams('sort=most-committed');
+    const ngos = buildNgos();
+    renderWithIntl(<NgoExplorer ngos={ngos} />);
+
+    const searchInput = screen.getByRole('searchbox');
+    fireEvent.change(searchInput, { target: { value: 'Nonexistent Org' } });
+    expect(screen.getByText('No NGOs match "Nonexistent Org".')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+
+    expect(searchInput).toHaveValue('');
+    expect(searchInput).toHaveFocus();
+    expect(screen.getByRole('combobox')).toHaveValue('most-committed');
+    expect(mockReplace).toHaveBeenLastCalledWith('/ngos?sort=most-committed', { scroll: false });
+  });
+
   it('renders a single card per NGO: one heading, one badge, one stats block and one link', () => {
     const ngos = [
       makeNgo({ id: 'a', name: 'Alpha', verified: true }),

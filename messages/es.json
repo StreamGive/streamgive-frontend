@@ -244,6 +244,7 @@
     "mostActiveStreams": "Más flujos activos",
     "mostCommitted": "Mayor importe comprometido",
     "noSearchResults": "Ninguna ONG coincide con \"{query}\".",
+    "clearSearch": "Borrar búsqueda",
     "verified": "Verificada",
     "committed": "Comprometido",
     "streams": "Flujos",
