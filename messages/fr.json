@@ -244,6 +244,7 @@
     "mostActiveStreams": "Flux les plus actifs",
     "mostCommitted": "Montants les plus engagés",
     "noSearchResults": "Aucune ONG ne correspond à « {query} ».",
+    "clearSearch": "Effacer la recherche",
     "verified": "Vérifiée",
     "committed": "Engagé",
     "streams": "Flux",

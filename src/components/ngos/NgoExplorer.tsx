@@ -198,6 +198,11 @@ export function NgoExplorer({ ngos }: { ngos: NgoProfile[] }) {
     syncParams({ q: value, page: 1 });
   }
 
+  function handleClearSearch(): void {
+    handleSearchChange('');
+    searchInputRef.current?.focus();
+  }
+
   function handleSortChange(value: SortOption): void {
     setSortBy(value);
     setPage(1);
@@ -264,9 +269,18 @@ export function NgoExplorer({ ngos }: { ngos: NgoProfile[] }) {
       </p>
 
       {filteredNgos.length === 0 ? (
-        <p className="mt-8 text-gray-600 dark:text-gray-400">
-          {t('noSearchResults', { query: searchQuery.trim() })}
-        </p>
+        <div className="mt-8">
+          <p className="text-gray-600 dark:text-gray-400">
+            {t('noSearchResults', { query: searchQuery.trim() })}
+          </p>
+          <button
+            type="button"
+            onClick={handleClearSearch}
+            className="mt-4 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+          >
+            {t('clearSearch')}
+          </button>
+        </div>
       ) : (
         <ul
           id="ngo-results"
